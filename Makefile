@@ -54,7 +54,7 @@ vm-start vm-create: vm-%: | $(VM_DRIVE) $(VM_IMAGE)
 	$(VM) $(VM_FLAGS) $(if $(findstring create,$*),$(VM_CREATE_FLAGS))
 
 mount-host:
-	@echo "sudo mount -t -9p -o trans=virtio,version=9p2000.L $(VM_MOUNT_TAG) /mnt/$(VM_MOUNT_TAG)"
+	@echo "sudo mount -t 9p -o trans=virtio,version=9p2000.L $(VM_MOUNT_TAG) /mnt/$(VM_MOUNT_TAG)"
 
 $(VM_DRIVE):
 	qemu-img create -f qcow2 $@ 30G
@@ -73,8 +73,8 @@ $(VM_IMAGE):
 	@echo "build-router:  Build only the router image."
 	@echo "debug-pc:      Build only the host image (debug mode)"
 	@echo "debug-router:  Build only the router image (debug mode)"
-	@echo "clean-pc:      
-	@echo "clean-router:
-	@echo "setup-host:
-	@echo "vm-start:
-	@echo "mount-host:
+	@echo "clean-pc:      Remove PC image"
+	@echo "clean-router:  Remove router image"
+	@echo "setup-host:    Install necessary dependences into host."
+	@echo "vm-start:      Start VM"
+	@echo "mount-host:    Print mount command"
