@@ -19,4 +19,4 @@ COPY entrypoint.sh /
 
 RUN chmod +x /entrypoint.sh
 
-ENTRYPOINT ["/debug.sh"]
+ENTRYPOINT ["/entrypoint.sh"]

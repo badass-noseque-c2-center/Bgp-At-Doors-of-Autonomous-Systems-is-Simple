@@ -2,6 +2,7 @@ ROOT = .
 UTILS_DIR = utils
 
 include $(ROOT)/$(UTILS_DIR)/utils.mk
+include $(ROOT)/$(UTILS_DIR)/bridge.mk
 
 ## ###################################################################
 ## DOCKER VARS
@@ -23,7 +24,6 @@ VM_DRIVE ?= $(ROOT)/ubuntu.qcow2
 VM_MOUNT ?= $(ROOT)
 VM_MOUNT_TAG ?= resources
 VM_CREATE_FLAGS =  -cdrom  $(VM_IMAGE)
-VM_FWD_PORTS = 	-nic user,hostfwd=tcp::2230-:2230,hostfwd=tcp::2231-:2231,hostfwd=tcp::2232-:2232,hostfwd=tcp::2233-:2233,hostfwd=tcp::2234-:2234,hostfwd=tcp::2235-:2235
 VM_FLAGS =	-enable-kvm \
 	        -m 4096 \
 			-smp 4 \
@@ -34,7 +34,7 @@ VM_FLAGS =	-enable-kvm \
 	        -device virtio-vga \
 	        -display gtk \
 			-nic user,hostfwd=tcp::2222-:22$(subst $(space),,$(foreach port,$(BRIDGED_PORTS),,hostfwd=tcp::$(port)-:$(port)))
-
+	
 export MASK UTILS_DIR GATEWAY BASE_ADDRESS
 
 $(foreach image-port,$(join $(IMAGES),$(addprefix /,$(BRIDGED_PORTS))),$(eval $(call machine_template,$(subst /$(notdir $(image-port)),,$(image-port)),$(notdir $(image-port)))))
@@ -65,16 +65,13 @@ $(VM_IMAGE):
 .PHONY: build debug setup-host mount-host
 
 .DEFAULT:
-	@echo Docker image creation for router & host &&  network configuration
+	@echo 'Docker image creation for router & host &&  network configuration'
 
-	@echo "build:         Build router and host images."
-	@echo "debug:         Build router and host images in debug mode."
-	@echo "build-pc:      Build only the host image."
-	@echo "build-router:  Build only the router image."
-	@echo "debug-pc:      Build only the host image (debug mode)"
-	@echo "debug-router:  Build only the router image (debug mode)"
-	@echo "clean-pc:      Remove PC image"
-	@echo "clean-router:  Remove router image"
-	@echo "setup-host:    Install necessary dependences into host."
-	@echo "vm-start:      Start VM"
-	@echo "mount-host:    Print mount command"
+	@echo "build[-pc|router]:         Build router and/or host images."
+	@echo "debug[-pc|router]:         Build router and/or host images in debug mode."
+	@echo "clean-[pc|router]:         Remove router or host image"
+	@echo "setup-host:                Install necessary dependences into host."
+	@echo "vm-start:                  Start VM (define IMAGES variable with number or conns to bridge, default 2)"
+	@echo "bridge:                    Bridge connections defined in .bridge file"
+	@echo "mount-host:                Print mount command"
+
