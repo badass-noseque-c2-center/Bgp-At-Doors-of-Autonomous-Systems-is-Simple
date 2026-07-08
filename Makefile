@@ -7,9 +7,9 @@ include $(ROOT)/$(UTILS_DIR)/bridge.mk
 ## ###################################################################
 ## DOCKER VARS
 ## ###################################################################
-IMAGES := $(notdir $(wildcard $(ROOT)/images/*))
+#IMAGES := $(notdir $(wildcard $(ROOT)/images/*))
 BASE_ADDRESS ?= 10.0.10
-BRIDGED_PORTS := $(call sum_ports,$(IMAGES),2230)
+#BRIDGED_PORTS := $(call sum_ports,$(IMAGES),2230)
 GATEWAY ?= $(BASE_ADDRESS).1
 MASK ?= 255.255.255.0
 TAP_INTERFACE ?= tap0

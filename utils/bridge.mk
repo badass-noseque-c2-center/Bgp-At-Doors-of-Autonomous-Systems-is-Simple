@@ -1,15 +1,20 @@
-include $(ROOT)/.bridge
+#include $(ROOT)/.bridge
 include $(ROOT)/$(UTILS_DIR)/utils.mk
 
-comma := ,
-
-define arg
-$(strip $(word $1, $(subst :, ,$2)))
-endef
+BRIDGE_CONF?=$(ROOT)/.bridge
+BRIDGE_CONNS:=$(shell jq -c '.[]' $(BRIDGE_CONF))
 
 .PHONY: bridge
-bridge:
-	echo "Bridge the following connections: $(BRIDGE)"
-	@$(foreach CONN,$(subst $(comma), ,$(BRIDGE)), \
-		$(call bridge_connection,$(call arg,1,$(CONN)),$(call arg,2,$(CONN)),$(call arg,3,$(CONN))) \
-	)
+bridge: check-host
+	@echo "Bridge the following connections:"
+	@jq -c '.[]' $(BRIDGE_CONF) | while read -r conn; do\
+		addr=$(BASE_ADDRESS)$$(echo "$$conn" | jq -r '.ADDR'); \
+		bridge_port=$$(echo "$$conn" | jq -r '.BRIDGE_PORT'); \
+		ssh_port=$$(echo "$$conn" | jq -r '.ADDR_PORT'); \
+		MATCHED_PID=$$(ss -lptn | awk -F',pid=|,' '/:$$bridge_port/{print $$bridge_port}'); \
+		if [ -n "$$MATCHED_PID" ];\
+			then kill -9 $$MATCHED_PID; \
+		fi;\
+		echo "socat TCP-LISTEN:$$bridge_port,fork TCP:$$addr:$$ssh_port";\
+		socat TCP-LISTEN:$$bridge_port,fork TCP:$$addr:$$ssh_port &\
+	done

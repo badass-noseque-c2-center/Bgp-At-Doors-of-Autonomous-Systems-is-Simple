@@ -18,6 +18,3 @@ debug: build clean bridge
 
 clean:
 	docker container rm -f $(NAME)
-
-bridge:
-	$(call bridge_connection,$(ADDRESS),$(BRIDGE_PORT),$(SSH_PORT))
