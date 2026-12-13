@@ -46,6 +46,17 @@ You can then use one of the multiple options to run/debug your containers, for e
 
     make debug-router
 
+Bridge connections are defined in `.bridge` file as list of
+
+    ADDRESS:BRIDGE_PORT:SSH_PORT
+
+Run `bridge` command in vm to configure bridge connections.
+
+```
+# To configure number of bridge connections to VM
+IMAGES=5 make vm-start
+```
+
 Check the Makefile for more
 
 
