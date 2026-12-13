@@ -7,10 +7,9 @@ include $(ROOT)/$(UTILS_DIR)/bridge.mk
 ## ###################################################################
 ## DOCKER VARS
 ## ###################################################################
-#IMAGES := $(notdir $(wildcard $(ROOT)/images/*))
-BASE_ADDRESS ?= 10.0.10
-#BRIDGED_PORTS := $(call sum_ports,$(IMAGES),2230)
-GATEWAY ?= $(BASE_ADDRESS).1
+IMAGES := $(notdir $(wildcard $(ROOT)/images/*))
+BRIDGED_PORTS := $(shell jq -c '.[].BRIDGE_PORT' $(BRIDGE_CONF))
+GATEWAY ?= 10.0.10.1
 MASK ?= 255.255.255.0
 TAP_INTERFACE ?= tap0
 
@@ -34,10 +33,8 @@ VM_FLAGS =	-enable-kvm \
 	        -device virtio-vga \
 	        -display gtk \
 			-nic user,hostfwd=tcp::2222-:22$(subst $(space),,$(foreach port,$(BRIDGED_PORTS),,hostfwd=tcp::$(port)-:$(port)))
-	
-export MASK UTILS_DIR GATEWAY BASE_ADDRESS
 
-$(foreach image-port,$(join $(IMAGES),$(addprefix /,$(BRIDGED_PORTS))),$(eval $(call machine_template,$(subst /$(notdir $(image-port)),,$(image-port)),$(notdir $(image-port)))))
+export MASK UTILS_DIR GATEWAY
 
 check-host:
 	@if ! ip addr show tap0 | grep -q $(GATEWAY); then \
@@ -61,6 +58,39 @@ $(VM_DRIVE):
 
 $(VM_IMAGE):
 	wget $(VM_IMAGE_LINK)
+
+build-all:
+	@jq -c '.[]' $(BRIDGE_CONF) | while read -r conn; do \
+		type=$$(echo "$$conn" | jq -r '.TYPE'); \
+		name=$$(echo "$$conn" | jq -r '.NAME'); \
+		addr=$$(echo "$$conn" | jq -r '.ADDRESS'); \
+		bridge_port=$$(echo "$$conn" | jq -r '.BRIDGE_PORT'); \
+		ssh_port=$$(echo "$$conn" | jq -r '.SSH_PORT'); \
+		$(MAKE) build-$$type \
+		NAME=$$name \
+		ADDRESS=$$addr \
+		SSH_PORT=$$ssh_port \
+		BRIDGE_PORT=$$bridge_port; \
+	done
+
+build-%: check-host
+	$(MAKE) -C ./images/$* build \
+	ROOT=../.. \
+	NAME=$(NAME) \
+	ADDRESS=$(ADDRESS) \
+	SSH_PORT=$(SSH_PORT) \
+	BRIDGE_PORT=$(BRIDGE_PORT)
+
+debug-%:
+	$(MAKE) -C ./images/$* debug \
+	ROOT=../.. \
+	NAME=$(NAME) \
+	ADDRESS=localhost \
+	SSH_PORT=$(SSH_PORT) \
+	BRIDGE_PORT=$(BRIDGE_PORT)
+
+clean-%:
+	$(MAKE) -C ./images/$* clean ROOT=../.. NAME=$(NAME)
 
 .PHONY: build debug setup-host mount-host
 

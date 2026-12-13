@@ -1,0 +1,23 @@
+[
+    {
+	"TYPE": "router",
+	"NAME": "gns3_router",
+        "ADDRESS": "10.0.10.2",
+        "BRIDGE_PORT": 2232,
+        "SSH_PORT": 2252
+    },
+    {
+	"TYPE": "router",
+	"NAME": "gns3_router_2",
+        "ADDRESS": "10.0.10.3",
+        "BRIDGE_PORT": 2233,
+        "SSH_PORT": 2253
+    },
+    {
+	"TYPE": "pc",
+	"NAME": "gns3_pc",
+        "ADDRESS": "10.0.10.4",
+        "BRIDGE_PORT": 2234,
+        "SSH_PORT": 2254
+    }
+]
