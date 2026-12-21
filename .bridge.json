@@ -1,7 +1,7 @@
 [
     {
 	"TYPE": "router",
-	"NAME": "gns3_router",
+	"NAME": "mrodrigu_router",
         "ADDRESS": "10.0.10.2",
         "BRIDGE_PORT": 2232,
         "SSH_PORT": 2252
@@ -15,7 +15,7 @@
     },
     {
 	"TYPE": "pc",
-	"NAME": "gns3_pc",
+	"NAME": "mrodrigu_pc",
         "ADDRESS": "10.0.10.4",
         "BRIDGE_PORT": 2234,
         "SSH_PORT": 2254
