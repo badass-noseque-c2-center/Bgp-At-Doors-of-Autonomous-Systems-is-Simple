@@ -2,7 +2,7 @@
 
 set -e
 
-# Manual interface configuration, if 10.0.10.3 == localhost we are debugging
+# Manual interface configuration, if localhost we are debugging
 # so no network configuration is needed.
 if [ "$ADDRESS" != "localhost" ]; then
     ifconfig eth0 $ADDRESS netmask $MASK up

@@ -1,5 +1,11 @@
 build:
 	docker build -t $(NAME) .
+	echo "HOSTNAME=$(NAME)\n"\
+	"GATEWAY=$(GATEWAY)\n"\
+	"ADDRESS=$(ADDRESS)\n"\
+	"MASK=$(MASK)\n"\
+	"SSH_PORT=$(SSH_PORT)"\
+	> $(ROOT)/$(NAME).env
 
 # This machines will need network capabilites. But since it is running inside a VM
 # for simplicity --privileged is used.
