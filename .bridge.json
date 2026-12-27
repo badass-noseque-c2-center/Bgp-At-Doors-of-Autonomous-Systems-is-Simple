@@ -7,17 +7,42 @@
         "SSH_PORT": 2252
     },
     {
-	"TYPE": "router",
-	"NAME": "gns3_router_2",
-        "ADDRESS": "10.0.10.3",
-        "BRIDGE_PORT": 2233,
-        "SSH_PORT": 2253
-    },
-    {
 	"TYPE": "pc",
 	"NAME": "mrodrigu_pc",
         "ADDRESS": "10.0.10.4",
         "BRIDGE_PORT": 2234,
         "SSH_PORT": 2254
+    },
+    {
+	"TYPE": "router",
+	"NAME": "p2_mrodrigu_router_1",
+        "ADDRESS": "10.0.10.5",
+        "BRIDGE_PORT": 2235,
+        "SSH_PORT": 2255,
+	"SCRIPT": "P2/p2_mrodrigu_router_1-net-config.sh"
+    },
+    {
+	"TYPE": "router",
+	"NAME": "p2_mrodrigu_router_2",
+        "ADDRESS": "10.0.10.6",
+        "BRIDGE_PORT": 2236,
+        "SSH_PORT": 2256,
+	"SCRIPT": "P2/p2_mrodrigu_router_2-net-config.sh"
+    },
+    {
+	"TYPE": "pc",
+	"NAME": "p2_mrodrigu_pc_1",
+        "ADDRESS": "10.0.10.7",
+        "BRIDGE_PORT": 2237,
+        "SSH_PORT": 2257,
+	"SCRIPT": "P2/p2_mrodrigu_pc_1-net-config.sh"
+    },
+    {
+	"TYPE": "pc",
+	"NAME": "p2_mrodrigu_pc_2",
+        "ADDRESS": "10.0.10.8",
+        "BRIDGE_PORT": 2238,
+        "SSH_PORT": 2258,
+	"SCRIPT": "P2/p2_mrodrigu_pc_2-net-config.sh"
     }
 ]

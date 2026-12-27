@@ -66,15 +66,22 @@ build-all:
 		addr=$$(echo "$$conn" | jq -r '.ADDRESS'); \
 		bridge_port=$$(echo "$$conn" | jq -r '.BRIDGE_PORT'); \
 		ssh_port=$$(echo "$$conn" | jq -r '.SSH_PORT'); \
+		script=$$(echo "$$conn" | jq -r '.SCRIPT'); \
 		$(MAKE) build-$$type \
 		NAME=$$name \
 		ADDRESS=$$addr \
 		SSH_PORT=$$ssh_port \
+		SCRIPT=$(ROOT)/$$script \
 		BRIDGE_PORT=$$bridge_port; \
 	done
 
 build-%: check-host
-	$(MAKE) -C ./images/$* build \
+	if [ -f $(SCRIPT) ]; then \
+		cp -f $(SCRIPT) $(ROOT)/images/$*/net-config.sh; \
+	else \
+		echo "" > $(ROOT)/images/$*/net-config.sh; \
+	fi
+	$(MAKE) -C $(ROOT)/images/$* build \
 	ROOT=../.. \
 	NAME=$(NAME) \
 	ADDRESS=$(ADDRESS) \
@@ -82,7 +89,7 @@ build-%: check-host
 	BRIDGE_PORT=$(BRIDGE_PORT)
 
 debug-%:
-	$(MAKE) -C ./images/$* debug \
+	$(MAKE) -C $(ROOT)/images/$* debug \
 	ROOT=../.. \
 	NAME=$(NAME) \
 	ADDRESS=localhost \
@@ -90,7 +97,7 @@ debug-%:
 	BRIDGE_PORT=$(BRIDGE_PORT)
 
 clean-%:
-	$(MAKE) -C ./images/$* clean ROOT=../.. NAME=$(NAME)
+	$(MAKE) -C $(ROOT)/images/$* clean ROOT=../.. NAME=$(NAME)
 
 .PHONY: build debug setup-host mount-host
 
